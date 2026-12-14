@@ -42,7 +42,7 @@ The deck starts with **14 example cards**, so you can try the game right away. R
 **On the night, or at home before the guests arrive:** while the game is running, anyone on the Wi-Fi can open the address shown on the TV followed by `/add` (or tap "Add a card" on their phone). Their cards go straight into the deck.
 
 **Relatives adding cards in advance, from their own homes:** the add page works on its own too.
-1. Send them `public/add.html`, or put it online (any static host works; it needs https if you want voice recording in the browser).
+1. Send them the online page: **https://family-deck-cards.netlify.app** (published from this repository by Netlify, using `netlify.toml`). Or send them the file `public/add.html` itself.
 2. They fill in cards. The cards stay on their phone until they tap **📤 Send my cards**, which makes one file (photos and voice notes included) to send you by WhatsApp or email.
 3. On the laptop, open **🗂️ Manage cards** (http://localhost:8080/cards) and click **📥 Import card files from relatives**. Duplicates are skipped.
 

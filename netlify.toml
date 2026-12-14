@@ -1,0 +1,5 @@
+# Online copy of the "add a family card" page, for relatives adding cards from home.
+# Only add.html is published: the TV and phone game pages need the laptop server.
+[build]
+  command = "mkdir -p dist && cp public/add.html dist/index.html"
+  publish = "dist"
