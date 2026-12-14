@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0e3b2c">
+<title>Family Deck</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  body { min-height: 100dvh; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  #app { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; padding: 14px 14px 40px; }
+  header.me {
+    display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 14px;
+    border-radius: var(--radius); background: rgba(0,0,0,.22); border-left: 6px solid var(--team);
+  }
+  header.me b { flex: 1; font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .av-s { font-size: 1.6rem; }
+  .team-tag { font-size: .8rem; opacity: .85; }
+  .pts { background: var(--gold); color: var(--ink); font-weight: 900; border-radius: 999px; padding: .2em .7em; white-space: nowrap; }
+
+  .card {
+    background: var(--paper); color: var(--ink); border-radius: 24px; padding: 22px 18px;
+    box-shadow: 0 14px 40px rgba(0,0,0,.35);
+  }
+  .card h1, .card h2 { margin: .2em 0 .4em; line-height: 1.15; }
+  .card h2 { font-size: 1.6rem; }
+  .card .muted { color: var(--muted); }
+  .card .btn:not(.gold):not(.berry):not(.got):not(.pass) { background: #efe8da; color: var(--ink); }
+  .card .btn.ghost { background: transparent; border-color: #d8cfbf; }
+  .card .row { margin-top: 14px; }
+  .card.center .row { justify-content: center; }
+
+  .lbl { display: block; font-weight: 800; margin: 14px 0 8px; }
+  .input { width: 100%; font-size: 1.3rem; padding: .7em .8em; border: 2px solid #d8cfbf; border-radius: 14px; background: #fff; color: var(--ink); }
+  .input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(244,193,79,.35); }
+  .avatars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 18px; }
+  .av { font-size: 1.9rem; padding: .3em 0; border-radius: 14px; border: 2px solid transparent; background: #f3ecdf; }
+  .av.on { border-color: var(--berry); background: #ffe3ea; }
+  .err { color: var(--berry); font-weight: 800; }
+  .link { display: block; text-align: center; margin-top: 16px; color: var(--pine-3); font-weight: 700; }
+
+  .options { display: grid; gap: 10px; margin-top: 14px; }
+  .opt {
+    display: flex; align-items: center; gap: 12px; text-align: left; width: 100%;
+    font-size: 1.3rem; font-weight: 800; padding: .85em 1em; border-radius: 16px;
+    border: 3px solid #e6ddcc; background: #fff; color: var(--ink);
+  }
+  .opt .letter { background: var(--pine); color: var(--gold); border-radius: 10px; width: 1.8em; height: 1.8em; display: grid; place-items: center; flex: none; }
+  .opt.on { border-color: var(--berry); background: #ffe8ee; }
+  .q-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .q-head h2 { margin: 0; }
+  .gain { font-size: 2.2rem; font-weight: 900; color: var(--ok); margin: .2em 0; }
+
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+  .segb { padding: .9em .5em; border-radius: 14px; border: 3px solid #e6ddcc; background: #fff; font-weight: 800; font-size: 1.05rem; color: var(--ink); }
+  .segb.on { border-color: var(--pine-3); background: #e2f3ea; }
+  .seg.small .segb { padding: .45em .4em; font-size: .9rem; }
+  .actor .kind { margin: 10px 0 0; text-transform: uppercase; font-size: .8rem; letter-spacing: .08em; color: var(--muted); font-weight: 800; }
+  .actor .item { font-size: 2rem; margin: .1em 0 .5em; }
+  .actor .thumb { border-radius: 14px; max-height: 180px; display: block; margin: 0 auto 10px; }
+  .btn.got { background: var(--ok); color: #fff; flex: 1; }
+  .btn.pass { background: #8a8170; color: #fff; flex: 1; }
+  .actor .row { flex-wrap: nowrap; }
+  .actor .row .btn.big { width: auto; }
+  #pad { width: 100%; aspect-ratio: 4 / 3; background: #fff; border: 3px solid #e6ddcc; border-radius: 14px; touch-action: none; display: block; }
+  .tools { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  .swatch { width: 38px; height: 38px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #d8cfbf; }
+  .swatch.on { box-shadow: 0 0 0 3px var(--ink); }
+  .tools .btn { margin-left: auto; padding: .5em .9em; }
+
+  .memory { background: linear-gradient(160deg, #fff6e3, #ffe9ee); border: 3px dashed #e3b9c4; border-radius: 18px; padding: 16px; margin: 12px 0; }
+  .memory h3 { font-size: 1.5rem; margin: 0 0 .3em; }
+  .memory p { margin: 0; font-size: 1.05rem; }
+  .memory img { border-radius: 12px; margin-bottom: 10px; max-height: 200px; display: block; }
+  .memory.small h3 { font-size: 1.1rem; }
+  .story { background: #f6f1e7; border-radius: 14px; padding: 12px 14px; margin-top: 12px; text-align: left; }
+</style>
+</head>
+<body>
+<div class="snow" aria-hidden="true"></div>
+<div id="conn" class="conn" hidden></div>
+<main id="app"><p class="center muted" style="margin-top:40vh">🎄</p></main>
+<script src="/i18n.js"></script>
+<script src="/play.js"></script>
+</body>
+</html>

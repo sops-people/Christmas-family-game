@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e3b2c">
+<title>Family Deck · Add a family card</title>
+<style>
+  /* This page is self-contained on purpose: it also works on its own, away from the game. */
+  :root { --pine:#0e3b2c; --pine-3:#1d6a50; --berry:#c0183f; --gold:#f4c14f; --paper:#fffdf8; --ink:#1d1d1b; --muted:#6f6a60; --ok:#1f9d55;
+    --font: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font); color: var(--ink); min-height: 100dvh;
+    background: radial-gradient(900px 500px at 20% -10%, var(--pine-3), transparent 60%), var(--pine); }
+  main { max-width: 560px; margin: 0 auto; padding: 16px 14px 60px; }
+  header { color: #fff8ec; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 4px 14px; }
+  header h1 { font-size: 1.4rem; margin: 0; white-space: nowrap; }
+  .lang { display: inline-flex; background: rgba(0,0,0,.25); border-radius: 12px; padding: 3px; }
+  .lang button { border: 0; background: transparent; color: #fff8ec; padding: .4em .7em; border-radius: 9px; font: inherit; font-weight: 700; }
+  .lang button.on { background: var(--gold); color: var(--ink); }
+  .card { background: var(--paper); border-radius: 24px; padding: 20px 18px; box-shadow: 0 14px 40px rgba(0,0,0,.35); margin-bottom: 14px; }
+  h2 { margin: 0 0 .3em; font-size: 1.4rem; }
+  p { line-height: 1.45; }
+  .muted { color: var(--muted); }
+  label, .lbl { display: block; font-weight: 800; margin: 16px 0 6px; }
+  .hint { display: block; font-weight: 500; color: var(--muted); font-size: .9rem; margin-top: 2px; }
+  input[type=text], textarea { width: 100%; font: inherit; font-size: 1.1rem; padding: .7em .8em; border: 2px solid #d8cfbf; border-radius: 14px; background: #fff; color: var(--ink); }
+  textarea { min-height: 6.5em; resize: vertical; }
+  input:focus, textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(244,193,79,.35); }
+  .kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .kind { border: 3px solid #e6ddcc; background: #fff; border-radius: 16px; padding: .8em .3em; font: inherit; font-weight: 800; font-size: .95rem; color: var(--ink); }
+  .kind span { display: block; font-size: 1.8rem; }
+  .kind.on { border-color: var(--berry); background: #ffe8ee; }
+  .btn { border: 0; border-radius: 14px; padding: .85em 1.2em; font: inherit; font-weight: 800; background: #efe8da; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: .4em; text-decoration: none; }
+  .btn.gold { background: var(--gold); }
+  .btn.berry { background: var(--berry); color: #fff; }
+  .btn.big { width: 100%; font-size: 1.2rem; padding: 1em; margin-top: 18px; }
+  .btn[disabled] { opacity: .5; }
+  .media-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .preview img { max-height: 160px; border-radius: 12px; margin-top: 8px; display: block; }
+  .preview audio { width: 100%; margin-top: 8px; }
+  .rec { background: var(--berry); color: #fff; }
+  .rec.live { animation: throb 1s ease infinite; }
+  @keyframes throb { 50% { opacity: .6; } }
+  .ok { background: #e2f3ea; border: 2px solid var(--ok); color: #0f5a32; border-radius: 14px; padding: 12px 14px; font-weight: 700; }
+  .err { color: var(--berry); font-weight: 800; }
+  .mine { list-style: none; padding: 0; margin: 10px 0 0; }
+  .mine li { padding: 10px 0; border-bottom: 1px dashed #e3d8c4; display: flex; gap: 10px; align-items: baseline; }
+  .mine li b { flex: 1; }
+  .mine li button { border: 0; background: none; color: var(--berry); font: inherit; font-weight: 700; }
+  .tips { font-size: .95rem; }
+  .tips li { margin-bottom: .4em; }
+  .x { font-size: .85rem; border: 0; background: none; color: var(--berry); font-weight: 700; font-family: inherit; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>🎄 Family Deck</h1><span class="lang"><button data-lang="en">English</button><button data-lang="es">Castellano</button></span></header>
+
+  <section class="card">
+    <h2 data-t="title"></h2>
+    <p class="muted" data-t="intro"></p>
+    <p class="muted" id="modeNote"></p>
+  </section>
+
+  <form class="card" id="form" autocomplete="off">
+    <label for="addedBy"><span data-t="yourName"></span></label>
+    <input type="text" id="addedBy" maxlength="40">
+
+    <p class="lbl" data-t="kindQ"></p>
+    <div class="kinds">
+      <button type="button" class="kind" data-kind="quote"><span>💬</span><b data-t="k_quote"></b></button>
+      <button type="button" class="kind" data-kind="story"><span>📖</span><b data-t="k_story"></b></button>
+      <button type="button" class="kind" data-kind="tradition"><span>🎄</span><b data-t="k_tradition"></b></button>
+    </div>
+
+    <div id="fields" hidden>
+      <div data-show="quote">
+        <label for="text"><span data-t="textL"></span><span class="hint" data-t="textH"></span></label>
+        <textarea id="text" maxlength="320"></textarea>
+      </div>
+
+      <label for="title"><span data-t="titleL"></span><span class="hint" id="titleH"></span></label>
+      <input type="text" id="title" maxlength="90">
+
+      <label for="who"><span id="whoL"></span><span class="hint" data-t="whoH"></span></label>
+      <input type="text" id="who" maxlength="40" list="people">
+      <datalist id="people"></datalist>
+
+      <label for="story"><span id="storyL"></span><span class="hint" data-t="storyH"></span></label>
+      <textarea id="story" maxlength="1500"></textarea>
+
+      <p class="lbl"><span data-t="photoL"></span><span class="hint" data-t="photoH"></span></p>
+      <div class="media-row">
+        <label class="btn" style="margin:0" for="photo"><span data-t="photoBtn"></span></label>
+        <input type="file" id="photo" accept="image/*" hidden>
+        <button type="button" class="x" id="photoX" hidden data-t="remove"></button>
+      </div>
+      <div class="preview" id="photoPrev"></div>
+
+      <p class="lbl"><span data-t="voiceL"></span><span class="hint" data-t="voiceH"></span></p>
+      <div class="media-row">
+        <button type="button" class="btn rec" id="recBtn" hidden></button>
+        <label class="btn" style="margin:0" for="audio"><span data-t="voiceFile"></span></label>
+        <input type="file" id="audio" accept="audio/*" hidden>
+        <button type="button" class="x" id="audioX" hidden data-t="remove"></button>
+      </div>
+      <div class="preview" id="audioPrev"></div>
+
+      <p class="err" id="err" hidden></p>
+      <button type="submit" class="btn big gold" id="save" data-t="save"></button>
+    </div>
+  </form>
+
+  <section class="card" id="doneBox" hidden>
+    <p class="ok" id="okMsg"></p>
+    <h2 data-t="mineTitle"></h2>
+    <ul class="mine" id="mine"></ul>
+    <div id="sendBox" hidden>
+      <p class="muted" data-t="sendHint"></p>
+      <button class="btn big berry" id="send" data-t="send"></button>
+    </div>
+    <a class="btn big" id="backToGame" href="/" hidden data-t="backToGame"></a>
+  </section>
+
+  <section class="card tips">
+    <h2 data-t="tipsTitle"></h2>
+    <ul>
+      <li data-t="tip1"></li>
+      <li data-t="tip2"></li>
+      <li data-t="tip3"></li>
+      <li data-t="tip4"></li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(() => {
+  const STR = {
+    en: {
+      title: 'Add a family card',
+      intro: 'Each card feeds all three games: Who Said It?, Family Charades and Mystery Memory. Quick ones are best: a funny line, a mishap, a tradition.',
+      modeLive: 'Connected to the game: cards go straight into the deck.',
+      modeAway: 'Fill in as many cards as you like. They stay on this phone. When you’re done, tap “Send my cards” and send the file to whoever is hosting.',
+      yourName: 'Your name',
+      kindQ: 'What are you adding?',
+      k_quote: 'Something someone said', k_story: 'A story or mishap', k_tradition: 'A tradition or recipe',
+      textL: 'What did they say?', textH: 'Exactly as they say it. This shows on the TV in “Who Said It?”.',
+      titleL: 'A short title (3 to 6 words)',
+      titleH_quote: 'Optional. Lets it be acted out in Charades, e.g. “Grandpa’s burnt-roast speech”.',
+      titleH_story: 'Used in Charades and Mystery Memory. Keep names out of it, e.g. “The turkey that caught fire”.',
+      titleH_tradition: 'e.g. “Making turrón on the 23rd” or “The midnight walk to church”.',
+      whoL_quote: 'Who said it?', whoL_story: 'Who is it about?', whoL_tradition: 'Whose tradition is it? (optional)',
+      whoH: 'Use the same name they play with, e.g. “Grandma” or “Tío Pepe”.',
+      storyL_quote: 'The story behind it (optional)', storyL_story: 'Tell the story', storyL_tradition: 'How did it start? (optional)',
+      storyH: 'Revealed after the round. This is where the “I never knew that!” moments come from.',
+      photoL: 'Photo (optional)', photoH: 'An old photo of the moment works great.',
+      photoBtn: '📷 Add a photo',
+      voiceL: 'Voice note (optional)', voiceH: 'Someone saying the line, or a clue in their voice.',
+      voiceRec: '🎙️ Record', voiceStop: '⏹ Stop ({s}s)', voiceFile: '📁 Choose a file',
+      remove: 'Remove',
+      save: 'Save this card', saving: 'Saving…',
+      needKind: 'Pick what you’re adding first.',
+      needQuote: 'Write what they said.', needTitle: 'Give it a short title.', needWho: 'Who said it?',
+      savedLive: 'Saved! It’s in the deck. Add another?',
+      savedAway: 'Saved on this phone. Add another, or send them when you’re done.',
+      mineTitle: 'Your cards',
+      sendHint: 'This makes one file with all your cards (photos and voice notes included). Send it to whoever is hosting, by WhatsApp or email.',
+      send: '📤 Send my cards', sent: 'File ready. Send it to whoever is hosting.',
+      backToGame: '🎮 Back to the game',
+      del: 'Delete',
+      tipsTitle: 'Tips for great cards',
+      tip1: 'Funny quotes and catchphrases are gold for “Who Said It?”.',
+      tip2: 'Mishaps and traditions with a short title make great charades.',
+      tip3: 'For Mystery Memory, similar memories work best: two Christmas Eves, two kitchen disasters.',
+      tip4: 'Kids can add cards too. Their quotes about grown-ups are the best ones.',
+      failed: 'Couldn’t save. Check the Wi-Fi and try again.',
+    },
+    es: {
+      title: 'Añade una tarjeta de familia',
+      intro: 'Cada tarjeta sirve para los tres juegos: ¿Quién lo dijo?, Mímica familiar y Recuerdo misterioso. Mejor cosas cortas: una frase graciosa, un desastre, una tradición.',
+      modeLive: 'Conectado al juego: las tarjetas van directas a la baraja.',
+      modeAway: 'Rellena todas las tarjetas que quieras. Se guardan en este móvil. Al acabar, toca “Enviar mis tarjetas” y manda el archivo a quien organiza.',
+      yourName: 'Tu nombre',
+      kindQ: '¿Qué vas a añadir?',
+      k_quote: 'Algo que dijo alguien', k_story: 'Una historia o desastre', k_tradition: 'Una tradición o receta',
+      textL: '¿Qué dijo?', textH: 'Tal cual lo dice. Sale en la tele en “¿Quién lo dijo?”.',
+      titleL: 'Un título corto (de 3 a 6 palabras)',
+      titleH_quote: 'Opcional. Sirve para representarla en Mímica, p. ej. “El discurso del asado quemado”.',
+      titleH_story: 'Se usa en Mímica y Recuerdo misterioso. Sin nombres, p. ej. “El pavo que salió ardiendo”.',
+      titleH_tradition: 'p. ej. “Hacer turrón el día 23” o “El paseo a la misa del gallo”.',
+      whoL_quote: '¿Quién lo dijo?', whoL_story: '¿De quién va?', whoL_tradition: '¿De quién es la tradición? (opcional)',
+      whoH: 'Usa el mismo nombre con el que juega, p. ej. “Abuela” o “Tío Pepe”.',
+      storyL_quote: 'La historia detrás (opcional)', storyL_story: 'Cuenta la historia', storyL_tradition: '¿Cómo empezó? (opcional)',
+      storyH: 'Se revela al final de la ronda. De aquí salen los “¡no tenía ni idea!”.',
+      photoL: 'Foto (opcional)', photoH: 'Una foto antigua del momento queda genial.',
+      photoBtn: '📷 Añadir foto',
+      voiceL: 'Nota de voz (opcional)', voiceH: 'Alguien diciendo la frase, o una pista con su voz.',
+      voiceRec: '🎙️ Grabar', voiceStop: '⏹ Parar ({s}s)', voiceFile: '📁 Elegir archivo',
+      remove: 'Quitar',
+      save: 'Guardar tarjeta', saving: 'Guardando…',
+      needKind: 'Primero elige qué vas a añadir.',
+      needQuote: 'Escribe lo que dijo.', needTitle: 'Ponle un título corto.', needWho: '¿Quién lo dijo?',
+      savedLive: '¡Guardada! Ya está en la baraja. ¿Otra?',
+      savedAway: 'Guardada en este móvil. Añade otra, o envíalas al acabar.',
+      mineTitle: 'Tus tarjetas',
+      sendHint: 'Se crea un archivo con todas tus tarjetas (con fotos y notas de voz). Mándalo a quien organiza, por WhatsApp o email.',
+      send: '📤 Enviar mis tarjetas', sent: 'Archivo listo. Mándalo a quien organiza.',
+      backToGame: '🎮 Volver al juego',
+      del: 'Borrar',
+      tipsTitle: 'Ideas para buenas tarjetas',
+      tip1: 'Las frases graciosas y las muletillas son oro para “¿Quién lo dijo?”.',
+      tip2: 'Los desastres y las tradiciones con un título corto son perfectos para la mímica.',
+      tip3: 'Para Recuerdo misterioso, mejor recuerdos parecidos: dos Nochebuenas, dos desastres en la cocina.',
+      tip4: 'Los peques también pueden añadir tarjetas. Sus frases sobre los mayores son las mejores.',
+      failed: 'No se ha podido guardar. Revisa el Wi-Fi y prueba otra vez.',
+    },
+  };
+
+  const $ = id => document.getElementById(id);
+  let lang = localStorage.getItem('fd_lang') || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en');
+  let live = false, kind = '', photo = null, audio = null, mine = [];
+  const tr = (k, v) => (STR[lang][k] || STR.en[k] || k).replace(/\{(\w+)\}/g, (m, x) => (v && v[x] != null ? v[x] : m));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ------------------------------------------------ storage for "away" mode
+  const DB = {
+    db: null,
+    open() {
+      return this.db || (this.db = new Promise((ok, no) => {
+        const req = indexedDB.open('family-deck', 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('cards', { keyPath: 'id' });
+        req.onsuccess = () => ok(req.result); req.onerror = () => no(req.error);
+      }));
+    },
+    async run(mode, fn) {
+      const db = await this.open();
+      return new Promise((ok, no) => {
+        const tx = db.transaction('cards', mode), st = tx.objectStore('cards'), req = fn(st);
+        tx.oncomplete = () => ok(req && req.result); tx.onerror = () => no(tx.error);
+      });
+    },
+    all() { return this.run('readonly', s => s.getAll()); },
+    put(c) { return this.run('readwrite', s => s.put(c)); },
+    del(id) { return this.run('readwrite', s => s.delete(id)); },
+  };
+
+  // ------------------------------------------------ text
+  function applyLang() {
+    localStorage.setItem('fd_lang', lang);
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-t]').forEach(el => { el.textContent = tr(el.dataset.t); });
+    document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+    $('modeNote').textContent = tr(live ? 'modeLive' : 'modeAway');
+    $('backToGame').hidden = !live;
+    if (kind) applyKind();
+    updateRec();
+    renderMine();
+  }
+
+  function applyKind() {
+    document.querySelectorAll('.kind').forEach(b => b.classList.toggle('on', b.dataset.kind === kind));
+    $('fields').hidden = !kind;
+    document.querySelectorAll('[data-show]').forEach(el => { el.hidden = el.dataset.show !== kind; });
+    $('titleH').textContent = tr('titleH_' + kind);
+    $('whoL').textContent = tr('whoL_' + kind);
+    $('storyL').textContent = tr('storyL_' + kind);
+  }
+
+  // ------------------------------------------------ media
+  function fileToDataUrl(blob) {
+    return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+  }
+
+  async function shrinkPhoto(file) {
+    // Resize big photos to keep the deck light. Falls back to the original if the browser can't read it.
+    try {
+      const url = URL.createObjectURL(file);
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+      const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(img.naturalWidth * scale); cv.height = Math.round(img.naturalHeight * scale);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      return await new Promise(ok => cv.toBlob(b => ok(b || file), 'image/jpeg', 0.85));
+    } catch (e) { return file; }
+  }
+
+  $('photo').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    photo = await shrinkPhoto(f);
+    $('photoPrev').innerHTML = `<img src="${URL.createObjectURL(photo)}" alt="">`;
+    $('photoX').hidden = false;
+  });
+  $('photoX').addEventListener('click', () => { photo = null; $('photo').value = ''; $('photoPrev').innerHTML = ''; $('photoX').hidden = true; });
+
+  function setAudio(blob) {
+    audio = blob;
+    $('audioPrev').innerHTML = blob ? `<audio controls src="${URL.createObjectURL(blob)}"></audio>` : '';
+    $('audioX').hidden = !blob;
+  }
+  $('audio').addEventListener('change', e => { if (e.target.files[0]) setAudio(e.target.files[0]); });
+  $('audioX').addEventListener('click', () => { $('audio').value = ''; setAudio(null); });
+
+  // Recording needs a secure page (https or localhost). Otherwise people can still pick a file.
+  const canRecord = window.isSecureContext && navigator.mediaDevices && window.MediaRecorder;
+  let rec = null, recStart = 0, recTimer = null;
+  function updateRec() {
+    const b = $('recBtn');
+    b.hidden = !canRecord;
+    b.textContent = rec ? tr('voiceStop', { s: Math.round((Date.now() - recStart) / 1000) }) : tr('voiceRec');
+    b.classList.toggle('live', !!rec);
+  }
+  $('recBtn').addEventListener('click', async () => {
+    if (rec) { rec.stop(); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const chunks = [];
+      rec = new MediaRecorder(stream);
+      rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+      rec.onstop = () => {
+        stream.getTracks().forEach(tk => tk.stop());
+        clearInterval(recTimer);
+        setAudio(new Blob(chunks, { type: rec.mimeType || 'audio/webm' }));
+        rec = null; updateRec();
+      };
+      rec.start(); recStart = Date.now();
+      recTimer = setInterval(() => { updateRec(); if (Date.now() - recStart > 60000 && rec) rec.stop(); }, 500);
+      updateRec();
+    } catch (e) { rec = null; updateRec(); }
+  });
+
+  // ------------------------------------------------ save
+  function showErr(k) { $('err').textContent = k ? tr(k) : ''; $('err').hidden = !k; }
+
+  async function upload(blob, name) {
+    const res = await fetch('/api/upload?name=' + encodeURIComponent(name || ''), { method: 'POST', headers: { 'Content-Type': blob.type || 'application/octet-stream' }, body: blob });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error);
+    return j.file;
+  }
+
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = id => $(id).value.trim();
+    if (!kind) return showErr('needKind');
+    const card = { kind, title: v('title'), text: kind === 'quote' ? v('text') : '', who: v('who'), story: v('story'), addedBy: v('addedBy') };
+    if (kind === 'quote' && !card.text) return showErr('needQuote');
+    if (kind === 'quote' && !card.who) return showErr('needWho');
+    if (kind !== 'quote' && !card.title) return showErr('needTitle');
+    showErr('');
+    localStorage.setItem('fd_addedBy', card.addedBy);
+    const btn = $('save');
+    btn.disabled = true; btn.textContent = tr('saving');
+    try {
+      if (live) {
+        if (photo) card.photo = await upload(photo, photo.name || 'photo.jpg');
+        if (audio) card.audio = await upload(audio, audio.name || 'voice');
+        const res = await fetch('/api/cards/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(card) });
+        const j = await res.json();
+        if (!j.ok) throw new Error(j.error);
+        mine.push({ id: j.card.id, title: card.title || card.text, live: true });
+      } else {
+        card.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        if (photo) card.photoData = await fileToDataUrl(photo);
+        if (audio) card.audioData = await fileToDataUrl(audio);
+        await DB.put(card);
+        mine = await DB.all();
+      }
+      ['title', 'text', 'who', 'story'].forEach(id => { $(id).value = ''; });
+      $('photoX').click(); $('audioX').click();
+      $('okMsg').textContent = tr(live ? 'savedLive' : 'savedAway');
+      renderMine();
+      $('doneBox').scrollIntoView({ behavior: 'smooth' });
+    } catch (err) {
+      showErr('failed');
+    } finally {
+      btn.disabled = false; btn.textContent = tr('save');
+    }
+  });
+
+  function renderMine() {
+    $('doneBox').hidden = !mine.length;
+    $('sendBox').hidden = live || !mine.length;
+    $('mine').innerHTML = mine.map(c => `<li><span>${{ quote: '💬', story: '📖', tradition: '🎄' }[c.kind] || '🃏'}</span><b>${esc(c.title || c.text)}</b>
+      ${c.live ? '' : `<button data-del="${esc(c.id)}">${tr('del')}</button>`}</li>`).join('');
+  }
+  $('mine').addEventListener('click', async e => {
+    const id = e.target.dataset && e.target.dataset.del;
+    if (!id) return;
+    await DB.del(id);
+    mine = await DB.all();
+    renderMine();
+  });
+
+  $('send').addEventListener('click', async () => {
+    const who = ($('addedBy').value.trim() || 'family').replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase();
+    const pack = { app: 'family-deck', version: 1, cards: mine.map(({ id, ...c }) => c) };
+    const file = new File([JSON.stringify(pack)], `family-cards-${who}.json`, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'Family Deck cards' }); $('okMsg').textContent = tr('sent'); return; }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file); a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    $('okMsg').textContent = tr('sent');
+  });
+
+  // ------------------------------------------------ start
+  document.querySelectorAll('.kind').forEach(b => b.addEventListener('click', () => { kind = b.dataset.kind; applyKind(); showErr(''); }));
+  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; applyLang(); }));
+  $('addedBy').value = localStorage.getItem('fd_addedBy') || localStorage.getItem('fd_name') || '';
+
+  (async () => {
+    try {
+      const j = await (await fetch('/api/ping', { cache: 'no-store' })).json();
+      live = j.app === 'family-deck';
+    } catch (e) { live = false; }
+    if (live) {
+      try {
+        const j = await (await fetch('/api/cards')).json();
+        $('people').innerHTML = (j.people || []).map(n => `<option value="${esc(n)}">`).join('');
+      } catch (e) { /* no suggestions */ }
+    } else {
+      try { mine = await DB.all(); } catch (e) { mine = []; }
+    }
+    applyLang();
+  })();
+  applyLang();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+[
+  {
+    "kind": "quote",
+    "text": "If it isn't a little bit burnt, it isn't crispy.",
+    "who": "Grandpa",
+    "title": "Grandpa's burnt-roast speech",
+    "story": "Every Christmas Eve since 1987, while carving a very dark roast. Nobody has ever been brave enough to disagree.",
+    "addedBy": "Example"
+  },
+  {
+    "kind": "quote",
+    "text": "I'm not shouting, this is just my Christmas voice.",
+    "who": "Aunt Rosa",
+    "title": "The Christmas voice",
+    "story": "Said at full volume across the kitchen while three pans were on fire. It became the family motto.",
+    "addedBy": "Example"
+  },
+  {
+    "kind": "quote",
+    "text": "Who ate the last turrón? I'm not angry, I just want to know.",
+    "who": "Mum",
+    "story": "She was very angry. The culprit (Dad) confessed in 2015, eight years later.",
+    "addedBy": "Example"
+  },
+  {
+    "kind": "quote",
+    "text": "Santa told me I can stay up until midnight.",
+    "who": "Little Leo",
+    "title": "Santa's special permission",
+    "story": "Aged five, with total confidence. He fell asleep at 9:40 under the table.",
+    "addedBy": "Example"
+  },
+  {
+    "kind": "quote",
+    "text": "Five more minutes and we're leaving. I promise.",
+    "who": "Dad",
+    "story": "Said at 11pm. We left at 2:30am. It happens every single year.",
+    "addedBy": "Example"
+  },
+  {
+    "kind": "story",
+    "title": "The turkey that caught fire",
+    "who": "Uncle Tom",
+    "story": "In 2009 he tried to speed up the oven with the grill on. The fire brigade got a plate of turrón as a thank-you.",
+    "addedBy": "Example"
+  },
+  {
+    "kind": "story",
+    "title": "The cake that slid off the car roof",
+    "who": "Aunt Rosa",
+    "story": "She put it on the roof to find the keys, then drove off. We ate it anyway, with spoons, from the box.",
+    "addedBy": "Example"
+  },
+  {
+    "kind": "story",
+    "title": "Locked out on Christmas Eve",
+    "who": "Grandma",
+    "story": "She went out to fetch more bread and the door shut behind her. She sang carols at the window until someone heard her.",
+    "addedBy": "Example"
+  },
+  {
+    "kind": "story",
+    "title": "Locked in the bathroom during dinner",
+    "who": "Grandpa",
+    "story": "The old lock jammed. He gave a toast through the door so he wouldn't miss it.",
+    "addedBy": "Example"
+  },
+  {
+    "kind": "story",
+    "title": "The dog who ate the nativity scene",
+    "who": "Dad",
+    "story": "Our dog Toby ate baby Jesus and two shepherds. Dad replaced them with a LEGO figure that is still there today.",
+    "addedBy": "Example"
+  },
+  {
+    "kind": "tradition",
+    "title": "Making turrón on the 23rd",
+    "who": "Grandma",
+    "story": "Grandma's recipe from the village. The kids crack the almonds and eat half of them.",
+    "addedBy": "Example"
+  },
+  {
+    "kind": "tradition",
+    "title": "Making the big paella on the 26th",
+    "who": "Grandpa",
+    "story": "Started in 1975 to use up the leftovers. Now it has its own guest list.",
+    "addedBy": "Example"
+  },
+  {
+    "kind": "tradition",
+    "title": "The midnight walk to church",
+    "story": "Everyone walks together after dinner, even if nobody goes inside. Grandma brings a flask of hot chocolate.",
+    "addedBy": "Example"
+  },
+  {
+    "kind": "tradition",
+    "title": "The New Year's Eve walk by the sea",
+    "story": "A cold walk on the beach after the grapes, started by Mum in 1999 to wake everyone up.",
+    "addedBy": "Example"
+  }
+]

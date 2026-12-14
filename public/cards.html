@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Deck · Manage cards</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  main { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 24px 18px 80px; }
+  .head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .head h1 { margin: 0; font-size: 2rem; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+  .stat { background: rgba(0,0,0,.25); border-radius: 14px; padding: 10px 14px; }
+  .stat b { font-size: 1.4rem; display: block; color: var(--gold); }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  .list { display: grid; gap: 10px; }
+  .item { background: var(--paper); color: var(--ink); border-radius: 16px; padding: 14px 16px; display: grid; grid-template-columns: 2.2rem 1fr auto; gap: 12px; align-items: start; }
+  .item .ic { font-size: 1.6rem; }
+  .item h3 { margin: 0; font-size: 1.15rem; }
+  .item .q { font-family: Georgia, serif; font-style: italic; margin: .2em 0; }
+  .item p { margin: .25em 0 0; color: var(--muted); font-size: .95rem; }
+  .item .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag { font-size: .78rem; font-weight: 800; padding: .2em .6em; border-radius: 999px; background: #efe8da; }
+  .tag.g { background: #e2f3ea; color: #0f5a32; }
+  .tag.ex { background: #fff0c9; color: #6b4b00; }
+  .item .acts { display: flex; gap: 6px; }
+  .item .acts button { border: 0; background: #efe8da; border-radius: 10px; padding: .45em .7em; font-weight: 700; }
+  .item .acts button.del { color: var(--berry); }
+  .thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; }
+  dialog { border: 0; border-radius: 22px; padding: 0; width: min(94vw, 560px); background: var(--paper); color: var(--ink); }
+  dialog::backdrop { background: rgba(0,0,0,.55); }
+  dialog form { padding: 20px; }
+  dialog label { display: block; font-weight: 800; margin: 12px 0 4px; }
+  dialog input, dialog textarea, dialog select { width: 100%; font-size: 1rem; padding: .6em .7em; border: 2px solid #d8cfbf; border-radius: 12px; background: #fff; }
+  dialog textarea { min-height: 5em; }
+  dialog .row { margin-top: 16px; justify-content: flex-end; }
+  dialog .btn:not(.gold) { background: #efe8da; color: var(--ink); }
+  .empty { text-align: center; padding: 40px; opacity: .8; }
+  .msg { background: var(--gold); color: var(--ink); padding: 10px 14px; border-radius: 12px; font-weight: 700; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <h1>🗂️ Family Deck cards</h1>
+    <div class="row"><a class="btn gold" href="/add" target="_blank">➕ Add a card</a><a class="btn" href="/tv">📺 Back to the TV</a></div>
+  </div>
+  <div id="msg"></div>
+  <div class="stats" id="stats"></div>
+  <div class="tools">
+    <label class="btn">📥 Import card files from relatives<input type="file" id="imp" accept=".json,application/json" multiple hidden></label>
+    <a class="btn" href="/api/export">💾 Download a backup</a>
+    <button class="btn" id="rmEx" hidden>🧹 Remove the example cards</button>
+  </div>
+  <div class="list" id="list"></div>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="edit">
+    <h2 style="margin:0">Edit card</h2>
+    <label>Type
+      <select id="e_kind"><option value="quote">💬 Something someone said</option><option value="story">📖 A story or mishap</option><option value="tradition">🎄 A tradition or recipe</option></select></label>
+    <label>What they said (quotes only)<textarea id="e_text" maxlength="320"></textarea></label>
+    <label>Short title (Charades and Mystery Memory)<input id="e_title" maxlength="90"></label>
+    <label>Who said it or who it’s about<input id="e_who" maxlength="40"></label>
+    <label>The story<textarea id="e_story" maxlength="1500"></textarea></label>
+    <div class="row">
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn gold" value="save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/i18n.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const ICON = { quote: '💬', story: '📖', tradition: '🎄' };
+  let cards = [], editing = null;
+
+  async function load() {
+    const j = await (await fetch('/api/cards', { cache: 'no-store' })).json();
+    cards = j.cards.slice().reverse();
+    render();
+  }
+  async function post(path, body) {
+    const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    return r.json();
+  }
+  function flash(text) {
+    $('msg').innerHTML = `<p class="msg">${esc(text)}</p>`;
+    setTimeout(() => { $('msg').innerHTML = ''; }, 5000);
+  }
+
+  function games(c) {
+    const g = [];
+    if (c.who && (c.text || c.title || c.photo || c.audio)) g.push('Who Said It?');
+    if (c.title) g.push('Charades', 'Mystery Memory');
+    return g;
+  }
+
+  function render() {
+    const n = k => cards.filter(k).length;
+    $('stats').innerHTML = [
+      ['Cards', cards.length],
+      ['Who Said It?', n(c => c.who && (c.text || c.title || c.photo || c.audio))],
+      ['Charades / Mystery', n(c => c.title)],
+      ['With photo', n(c => c.photo)],
+      ['With voice note', n(c => c.audio)],
+      ['People', new Set(cards.filter(c => c.who).map(c => norm(c.who))).size],
+    ].map(([l, v]) => `<div class="stat"><b>${v}</b>${l}</div>`).join('');
+    $('rmEx').hidden = !cards.some(c => c.example);
+    $('list').innerHTML = cards.map(c => `<div class="item">
+        <span class="ic">${ICON[c.kind] || '🃏'}</span>
+        <div>
+          ${c.title ? `<h3>${esc(c.title)}</h3>` : ''}
+          ${c.text ? `<div class="q">“${esc(c.text)}”</div>` : ''}
+          ${c.who ? `<p>👤 ${esc(c.who)}</p>` : ''}
+          ${c.story ? `<p>${esc(c.story.length > 220 ? c.story.slice(0, 220) + '…' : c.story)}</p>` : ''}
+          <div class="meta">
+            ${c.example ? '<span class="tag ex">Example</span>' : ''}
+            ${games(c).map(g => `<span class="tag g">${g}</span>`).join('') || '<span class="tag">Add a title or a person to use this card</span>'}
+            ${c.photo ? '<span class="tag">📷 Photo</span>' : ''}${c.audio ? '<span class="tag">🎙️ Voice</span>' : ''}
+            ${c.addedBy ? `<span class="tag">by ${esc(c.addedBy)}</span>` : ''}
+          </div>
+          ${c.audio ? `<audio controls preload="none" src="/media/${encodeURIComponent(c.audio)}" style="margin-top:8px;max-width:100%"></audio>` : ''}
+        </div>
+        <div>
+          ${c.photo ? `<img class="thumb" src="/media/${encodeURIComponent(c.photo)}" alt="">` : ''}
+          <div class="acts"><button data-edit="${c.id}">Edit</button><button class="del" data-del="${c.id}">Delete</button></div>
+        </div>
+      </div>`).join('') || '<p class="empty">No cards yet. Add some!</p>';
+  }
+
+  $('list').addEventListener('click', async e => {
+    const del = e.target.dataset.del, ed = e.target.dataset.edit;
+    if (del && confirm('Delete this card?')) { await post('/api/cards/delete', { id: del }); load(); }
+    if (ed) {
+      editing = cards.find(c => c.id === ed);
+      ['kind', 'text', 'title', 'who', 'story'].forEach(k => { $('e_' + k).value = editing[k] || ''; });
+      $('dlg').showModal();
+    }
+  });
+  $('dlg').addEventListener('close', async () => {
+    if ($('dlg').returnValue !== 'save' || !editing) return;
+    const body = { id: editing.id };
+    ['kind', 'text', 'title', 'who', 'story'].forEach(k => { body[k] = $('e_' + k).value; });
+    const j = await post('/api/cards/update', body);
+    if (j.error) flash('Not saved: a card needs a title or a quote.');
+    load();
+  });
+  $('rmEx').addEventListener('click', async () => {
+    if (!confirm('Remove all the example cards?')) return;
+    const j = await post('/api/cards/remove-examples', {});
+    flash(`Removed ${j.removed} example cards.`);
+    load();
+  });
+  $('imp').addEventListener('change', async e => {
+    let added = 0, bad = 0;
+    for (const f of e.target.files) {
+      try {
+        const pack = JSON.parse(await f.text());
+        const j = await post('/api/cards/import', pack);
+        if (j.ok) added += j.added; else bad++;
+      } catch (err) { bad++; }
+    }
+    e.target.value = '';
+    flash(`Imported ${added} new cards${bad ? `, ${bad} file(s) couldn’t be read` : ''}.`);
+    load();
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

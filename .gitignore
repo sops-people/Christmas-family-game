@@ -1,0 +1,4 @@
+# Family cards, photos and voice notes stay on this computer
+data/
+.DS_Store
+__pycache__/
